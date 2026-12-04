@@ -1,19 +1,7 @@
 <?php
 
 $root = dirname(__DIR__);
-if (!is_file($root . '/vendor/autoload.php')) {
-	fwrite(STDERR, '[FAIL] Jalankan composer install terlebih dahulu.' . PHP_EOL);
-	exit(1);
-}
-require $root . '/vendor/autoload.php';
-
-try {
-	Dotenv\Dotenv::createImmutable($root)->safeLoad();
-} catch (Throwable $e) {
-	// Dotenv error messages can include secret values from the offending line.
-	fwrite(STDERR, '[FAIL] Format .env tidak valid. Periksa penulisan key, value, dan tanda kutip.' . PHP_EOL);
-	exit(1);
-}
+require_once $root . '/application/bootstrap.php';
 $defaults = [
 	'APP_ENV' => 'development',
 	'APP_NAME' => '',

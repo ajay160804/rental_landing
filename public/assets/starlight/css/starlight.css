@@ -1,0 +1,989 @@
+/* ==========================================================================
+   RentCar Admin Panel — Starlight Responsive Admin UI
+   Exact Starlight Palette, Typography, Flat Cards, Header, Sidebar & Drawer
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+:root {
+	--sl-header-bg: #2B333E;
+	--sl-header-logo-bg: #232A33;
+	--sl-header-border: #36404D;
+	--sl-sidebar-w: 230px;
+	--sl-sidebar-collapsed-w: 60px;
+	--sl-header-h: 60px;
+	--sl-body-bg: #ECEFF1;
+	--sl-card-bg: #FFFFFF;
+	--sl-border: #DEE2E6;
+	--sl-text: #343A40;
+	--sl-text-muted: #868E96;
+	--sl-primary: #0866C6;
+	--sl-info: #5B93D3;
+	--sl-purple: #6F42C1;
+	--sl-dark: #2B333E;
+	--sl-danger: #DC3545;
+	--sl-success: #23BF08;
+	--sl-warning: #F49917;
+}
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+	font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--sl-text);
+	background-color: var(--sl-body-bg);
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--sl-primary);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: none;
+}
+
+/* ==========================================================================
+   Preloader & Page Transition Overlay (Car Logo + RentCar only)
+   ========================================================================== */
+#preloader,
+#rentcar-nav-loader {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	background: #FFFFFF;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+#preloader.hidden {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+#rentcar-nav-loader {
+	display: none;
+}
+
+#rentcar-nav-loader.active {
+	display: flex;
+}
+
+.rentcar-loader-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 13px;
+	animation: rentcarPulse 1.3s ease-in-out infinite;
+}
+
+.rentcar-loader-icon {
+	width: 44px;
+	height: 44px;
+	border-radius: 4px;
+	background: var(--sl-header-bg);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 14px rgba(43, 51, 62, 0.22);
+}
+
+.rentcar-loader-text {
+	font-size: 24px;
+	font-weight: 700;
+	color: var(--sl-header-bg);
+	letter-spacing: -0.3px;
+}
+
+@keyframes rentcarPulse {
+	0%, 100% { transform: scale(1); opacity: 1; }
+	50% { transform: scale(0.97); opacity: 0.85; }
+}
+
+/* ==========================================================================
+   Starlight Fixed Logo + Sidebar Left
+   ========================================================================== */
+.sl-logo {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: var(--sl-sidebar-w);
+	height: var(--sl-header-h);
+	background-color: var(--sl-header-logo-bg);
+	border-right: 1px solid var(--sl-header-border);
+	display: flex;
+	align-items: center;
+	padding: 0 20px;
+	z-index: 1030;
+	transition: width 0.2s ease, transform 0.2s ease;
+}
+
+.sl-logo a {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	color: #FFFFFF;
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: -0.3px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.sl-logo .sl-logo-icon {
+	width: 30px;
+	height: 30px;
+	min-width: 30px;
+	border-radius: 3px;
+	background: var(--sl-info);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #FFFFFF;
+}
+
+.sl-sideleft {
+	position: fixed;
+	top: var(--sl-header-h);
+	left: 0;
+	bottom: 0;
+	width: var(--sl-sidebar-w);
+	background-color: #FFFFFF;
+	border-right: 1px solid var(--sl-border);
+	z-index: 1020;
+	overflow-y: auto;
+	padding: 16px 0 24px;
+	transition: width 0.2s ease, transform 0.2s ease;
+}
+
+.sl-sideleft-label {
+	display: block;
+	padding: 4px 20px 10px;
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: #ADB5BD;
+	white-space: nowrap;
+}
+
+.sl-sideleft-menu {
+	list-style: none;
+	margin: 0;
+	padding: 0 10px;
+}
+
+.sl-menu-item {
+	margin-bottom: 2px;
+}
+
+.sl-menu-link {
+	display: flex;
+	align-items: center;
+	height: 40px;
+	padding: 0 12px;
+	color: #495057;
+	font-size: 13.5px;
+	font-weight: 400;
+	border-radius: 2px;
+	transition: background-color 0.15s ease, color 0.15s ease;
+	white-space: nowrap;
+}
+
+.sl-menu-link .menu-item-icon {
+	width: 22px;
+	min-width: 22px;
+	font-size: 15px;
+	text-align: center;
+	color: #6C757D;
+	margin-right: 10px;
+	transition: color 0.15s ease;
+}
+
+.sl-menu-link:hover {
+	background-color: #F2F4F8;
+	color: #212529;
+}
+
+.sl-menu-link:hover .menu-item-icon {
+	color: #343A40;
+}
+
+.sl-menu-link.active {
+	background: linear-gradient(90deg, #5B93D3 0%, #4C84C5 100%);
+	color: #FFFFFF;
+	font-weight: 500;
+}
+
+.sl-menu-link.active .menu-item-icon {
+	color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Starlight Top Header
+   ========================================================================== */
+.sl-header {
+	position: fixed;
+	top: 0;
+	left: var(--sl-sidebar-w);
+	right: 0;
+	height: var(--sl-header-h);
+	background-color: var(--sl-header-bg);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	z-index: 1025;
+	transition: left 0.2s ease;
+}
+
+.sl-header-left {
+	display: flex;
+	align-items: center;
+	height: 100%;
+}
+
+.navicon-left {
+	width: 60px;
+	height: var(--sl-header-h);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-right: 1px solid var(--sl-header-border);
+	color: rgba(255, 255, 255, 0.75);
+	cursor: pointer;
+	background: transparent;
+	border-top: 0;
+	border-bottom: 0;
+	border-left: 0;
+	font-size: 17px;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navicon-left:hover {
+	background-color: rgba(255, 255, 255, 0.05);
+	color: #FFFFFF;
+}
+
+.sl-header-right {
+	display: flex;
+	align-items: center;
+	height: 100%;
+}
+
+/* User Profile Dropdown */
+.sl-user-dropdown {
+	position: relative;
+	height: 100%;
+	display: flex;
+	align-items: center;
+}
+
+.sl-user-trigger {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 100%;
+	padding: 0 18px;
+	color: rgba(255, 255, 255, 0.85);
+	font-size: 13px;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sl-user-trigger:hover {
+	background-color: rgba(255, 255, 255, 0.05);
+	color: #FFFFFF;
+}
+
+.sl-user-avatar {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--sl-info);
+	color: #FFFFFF;
+	font-size: 12px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.sl-dropdown-menu {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	min-width: 210px;
+	background: #FFFFFF;
+	border: 1px solid var(--sl-border);
+	border-top: 0;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+	display: none;
+	z-index: 1050;
+}
+
+.sl-user-dropdown.open .sl-dropdown-menu {
+	display: block;
+}
+
+.sl-dropdown-header {
+	padding: 12px 16px;
+	border-bottom: 1px solid #ECEFF1;
+	background: #F8F9FA;
+}
+
+.sl-dropdown-header strong {
+	display: block;
+	font-size: 13px;
+	color: var(--sl-text);
+}
+
+.sl-dropdown-header small {
+	font-size: 11.5px;
+	color: var(--sl-text-muted);
+}
+
+.sl-dropdown-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 16px;
+	font-size: 13px;
+	color: #495057;
+	transition: background-color 0.12s ease;
+}
+
+.sl-dropdown-item:hover {
+	background-color: #F2F4F8;
+	color: #212529;
+}
+
+.sl-dropdown-item i {
+	width: 16px;
+	text-align: center;
+	color: #6C757D;
+}
+
+.sl-dropdown-item.text-danger,
+.sl-dropdown-item.text-danger i {
+	color: var(--sl-danger);
+}
+
+/* Right Notification Bell Button */
+.navicon-right {
+	position: relative;
+	width: 60px;
+	height: var(--sl-header-h);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-left: 1px solid var(--sl-header-border);
+	border-top: 0;
+	border-bottom: 0;
+	border-right: 0;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.78);
+	font-size: 17px;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navicon-right:hover {
+	background-color: rgba(255, 255, 255, 0.05);
+	color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Starlight Right Slide-out Drawer (.sl-sideright)
+   ========================================================================== */
+.sl-sideright {
+	position: fixed;
+	top: 0;
+	right: -280px;
+	bottom: 0;
+	width: 280px;
+	background: #FFFFFF;
+	border-left: 1px solid var(--sl-border);
+	box-shadow: -4px 0 18px rgba(0, 0, 0, 0.08);
+	z-index: 1040;
+	display: flex;
+	flex-direction: column;
+	transition: right 0.22s ease;
+}
+
+.sl-sideright.open {
+	right: 0;
+}
+
+.sl-sideright-tabs {
+	display: flex;
+	height: var(--sl-header-h);
+	background: #F4F5F7;
+	border-bottom: 1px solid var(--sl-border);
+}
+
+.sl-sideright-tab {
+	flex: 1;
+	border: 0;
+	background: transparent;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	color: #6C757D;
+	cursor: pointer;
+	border-bottom: 2px solid transparent;
+}
+
+.sl-sideright-tab.active {
+	background: #FFFFFF;
+	color: var(--sl-text);
+	border-bottom-color: var(--sl-info);
+}
+
+.sl-sideright-body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 24px 18px;
+}
+
+.sl-sideright-pane {
+	display: none;
+}
+
+.sl-sideright-pane.active {
+	display: block;
+}
+
+.sl-sideright-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.25);
+	z-index: 1035;
+	display: none;
+}
+
+.sl-sideright-backdrop.open {
+	display: block;
+}
+
+/* ==========================================================================
+   Main Panel, Breadcrumb & Pagebody
+   ========================================================================== */
+.sl-mainpanel {
+	margin-left: var(--sl-sidebar-w);
+	padding-top: var(--sl-header-h);
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	transition: margin-left 0.2s ease;
+}
+
+.sl-breadcrumb {
+	background-color: #FFFFFF;
+	border-bottom: 1px solid var(--sl-border);
+	padding: 12px 25px;
+	font-size: 13px;
+	color: var(--sl-text-muted);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sl-breadcrumb a {
+	color: var(--sl-text-muted);
+}
+
+.sl-breadcrumb a:hover {
+	color: var(--sl-primary);
+}
+
+.sl-breadcrumb .sep {
+	color: #CED4DA;
+}
+
+.sl-breadcrumb .current {
+	color: var(--sl-text);
+	font-weight: 500;
+}
+
+.sl-pagebody {
+	padding: 25px;
+	flex: 1;
+}
+
+.sl-footer {
+	padding: 16px 25px;
+	font-size: 12.5px;
+	color: var(--sl-text-muted);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	border-top: 1px solid #E2E5EC;
+	background: #F8F9FA;
+}
+
+/* ==========================================================================
+   Responsive Grid System (Starlight 12-col)
+   ========================================================================== */
+.sl-row {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: -10px;
+	margin-right: -10px;
+}
+
+.sl-row > [class*="sl-col-"] {
+	padding-left: 10px;
+	padding-right: 10px;
+	margin-bottom: 20px;
+}
+
+.sl-col-12 { width: 100%; }
+.sl-col-8  { width: 66.6667%; }
+.sl-col-6  { width: 50%; }
+.sl-col-4  { width: 33.3333%; }
+.sl-col-3  { width: 25%; }
+
+@media (max-width: 1199px) {
+	.sl-col-3 { width: 50%; }
+	.sl-col-8, .sl-col-4 { width: 100%; }
+}
+
+@media (max-width: 767px) {
+	.sl-col-3, .sl-col-6 { width: 100%; }
+}
+
+/* ==========================================================================
+   Starlight Flat Cards & 4 Colored KPI Cards
+   ========================================================================== */
+.sl-card {
+	background-color: var(--sl-card-bg);
+	border: 1px solid var(--sl-border);
+	border-radius: 2px;
+	padding: 20px;
+}
+
+.sl-card-kpi {
+	border: 0;
+	border-radius: 2px;
+	padding: 20px;
+	color: #FFFFFF;
+}
+
+.sl-card-kpi.bg-primary { background-color: var(--sl-primary); }
+.sl-card-kpi.bg-info    { background-color: var(--sl-info); }
+.sl-card-kpi.bg-purple  { background-color: var(--sl-purple); }
+.sl-card-kpi.bg-dark    { background-color: var(--sl-dark); }
+
+.sl-kpi-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 14px;
+}
+
+.sl-kpi-label {
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	color: rgba(255, 255, 255, 0.9);
+}
+
+.sl-kpi-mid {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	padding-bottom: 16px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.sl-kpi-bars {
+	display: flex;
+	align-items: flex-end;
+	gap: 3px;
+	height: 34px;
+}
+
+.sl-kpi-bars span {
+	width: 3px;
+	background: rgba(255, 255, 255, 0.32);
+	display: block;
+}
+
+.sl-kpi-value {
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1;
+	color: #FFFFFF;
+}
+
+.sl-kpi-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 12px;
+}
+
+.sl-kpi-sub-label {
+	display: block;
+	font-size: 11px;
+	color: rgba(255, 255, 255, 0.68);
+}
+
+.sl-kpi-sub-val {
+	display: block;
+	font-size: 13px;
+	font-weight: 700;
+	color: #FFFFFF;
+	margin-top: 2px;
+}
+
+/* Card Header + Segmented Controls */
+.sl-card-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.sl-card-title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: var(--sl-text);
+}
+
+.sl-card-subtitle {
+	margin: 3px 0 0;
+	font-size: 12px;
+	color: var(--sl-text-muted);
+}
+
+.sl-btn-group {
+	display: inline-flex;
+	border-radius: 2px;
+	overflow: hidden;
+}
+
+.sl-btn-group button {
+	border: 0;
+	background: #868E96;
+	color: #FFFFFF;
+	font-size: 11.5px;
+	font-weight: 500;
+	padding: 6px 12px;
+	cursor: pointer;
+	border-right: 1px solid rgba(255, 255, 255, 0.15);
+	transition: background-color 0.15s ease;
+}
+
+.sl-btn-group button:last-child {
+	border-right: 0;
+}
+
+.sl-btn-group button.active,
+.sl-btn-group button:hover {
+	background: var(--sl-dark);
+}
+
+/* Statistics Metrics Row */
+.sl-stat-metrics {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding-bottom: 18px;
+	border-bottom: 1px solid #F1F3F5;
+	margin-bottom: 18px;
+}
+
+.sl-stat-note {
+	max-width: 240px;
+	font-size: 12px;
+	color: var(--sl-text-muted);
+	margin: 0;
+}
+
+.sl-stat-numbers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 28px;
+}
+
+.sl-stat-num-item strong {
+	display: block;
+	font-size: 22px;
+	font-weight: 500;
+	color: var(--sl-text);
+	line-height: 1.2;
+}
+
+.sl-stat-num-item span {
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	color: var(--sl-text-muted);
+}
+
+/* Empty State Box */
+.sl-empty-box {
+	border: 1px dashed #CED4DA;
+	background: #FAFBFD;
+	padding: 34px 20px;
+	text-align: center;
+	color: var(--sl-text-muted);
+}
+
+.sl-empty-box i {
+	font-size: 24px;
+	color: #ADB5BD;
+	margin-bottom: 8px;
+	display: block;
+}
+
+.sl-empty-box p {
+	margin: 0;
+	font-size: 12.5px;
+}
+
+.sl-empty-ring {
+	width: 132px;
+	height: 132px;
+	border-radius: 50%;
+	border: 18px solid #E9ECEF;
+	margin: 14px auto 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	font-weight: 700;
+	color: #868E96;
+}
+
+.sl-card-footer-btn {
+	display: block;
+	width: 100%;
+	margin-top: 16px;
+	padding: 10px 14px;
+	background: #868E96;
+	color: #FFFFFF;
+	text-align: center;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	border-radius: 2px;
+	transition: background-color 0.15s ease;
+}
+
+.sl-card-footer-btn:hover {
+	background: var(--sl-dark);
+	color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Collapsed Sidebar (Desktop) & Mobile Drawer
+   ========================================================================== */
+body.sl-collapsed .sl-logo,
+body.sl-collapsed .sl-sideleft {
+	width: var(--sl-sidebar-collapsed-w);
+}
+
+body.sl-collapsed .sl-logo {
+	padding: 0 15px;
+	justify-content: center;
+}
+
+body.sl-collapsed .sl-logo .sl-logo-text,
+body.sl-collapsed .sl-sideleft-label,
+body.sl-collapsed .sl-menu-link .menu-item-label {
+	display: none;
+}
+
+body.sl-collapsed .sl-menu-link {
+	justify-content: center;
+	padding: 0;
+}
+
+body.sl-collapsed .sl-menu-link .menu-item-icon {
+	margin-right: 0;
+}
+
+body.sl-collapsed .sl-header {
+	left: var(--sl-sidebar-collapsed-w);
+}
+
+body.sl-collapsed .sl-mainpanel {
+	margin-left: var(--sl-sidebar-collapsed-w);
+}
+
+@media (max-width: 991px) {
+	.sl-logo,
+	.sl-sideleft {
+		transform: translateX(-100%);
+	}
+	body.sl-mobile-open .sl-logo,
+	body.sl-mobile-open .sl-sideleft {
+		transform: translateX(0);
+	}
+	.sl-header {
+		left: 0;
+	}
+	.sl-mainpanel {
+		margin-left: 0;
+	}
+}
+
+/* ==========================================================================
+   Starlight Login Page
+   ========================================================================== */
+.sl-auth-page {
+	min-height: 100vh;
+	background-color: var(--sl-body-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.sl-auth-card {
+	width: 100%;
+	max-width: 380px;
+	background: #FFFFFF;
+	border: 1px solid var(--sl-border);
+	border-radius: 2px;
+	padding: 36px 32px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.sl-auth-brand {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+
+.sl-auth-brand-icon {
+	width: 36px;
+	height: 36px;
+	border-radius: 3px;
+	background: var(--sl-header-bg);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.sl-auth-brand-name {
+	font-size: 24px;
+	font-weight: 700;
+	color: var(--sl-header-bg);
+	letter-spacing: -0.4px;
+}
+
+.sl-auth-subtitle {
+	text-align: center;
+	font-size: 13px;
+	color: var(--sl-text-muted);
+	margin: 0 0 26px;
+}
+
+.sl-form-group {
+	margin-bottom: 16px;
+	position: relative;
+}
+
+.sl-form-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 500;
+	color: #495057;
+	margin-bottom: 6px;
+}
+
+.sl-form-control {
+	width: 100%;
+	height: 40px;
+	padding: 8px 12px;
+	font-family: inherit;
+	font-size: 13.5px;
+	color: var(--sl-text);
+	background: #FFFFFF;
+	border: 1px solid #CED4DA;
+	border-radius: 2px;
+	outline: none;
+	transition: border-color 0.15s ease;
+}
+
+.sl-form-control:focus {
+	border-color: var(--sl-info);
+}
+
+.sl-pass-toggle {
+	position: absolute;
+	right: 12px;
+	top: 33px;
+	color: #868E96;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: 0;
+	font-size: 14px;
+}
+
+.sl-btn-primary {
+	width: 100%;
+	height: 42px;
+	border: 0;
+	border-radius: 2px;
+	background: var(--sl-info);
+	color: #FFFFFF;
+	font-family: inherit;
+	font-size: 13.5px;
+	font-weight: 600;
+	letter-spacing: 0.3px;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+
+.sl-btn-primary:hover {
+	background: var(--sl-primary);
+}
+
+.sl-alert {
+	padding: 10px 12px;
+	font-size: 12.5px;
+	border-radius: 2px;
+	margin-bottom: 16px;
+}
+
+.sl-alert-danger {
+	background: #FDECEA;
+	border: 1px solid #F5C2C7;
+	color: #842029;
+}
+
+.sl-alert-success {
+	background: #E8F5E9;
+	border: 1px solid #BADBCC;
+	color: #0F5132;
+}

@@ -234,7 +234,7 @@ if (!function_exists('dd')) {
 	 * @param mixed ...$vars
 	 * @return never
 	 */
-	function dd(...$vars): never
+	function dd(...$vars): void
 	{
 		dump(...$vars);
 		exit(1);

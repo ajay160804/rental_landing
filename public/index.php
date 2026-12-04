@@ -13,10 +13,7 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
  * COMPOSER AUTOLOAD & ENVIRONMENT (.env) INITIALIZATION
  *---------------------------------------------------------------
  */
-require_once dirname(__DIR__) . '/vendor/autoload.php';
-
-$dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
-$dotenv->safeLoad();
+require_once dirname(__DIR__) . '/application/bootstrap.php';
 
 date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 
@@ -136,5 +133,18 @@ if (!isset($view_folder[0]) && is_dir(APPPATH . 'views' . DIRECTORY_SEPARATOR)) 
 }
 
 define('VIEWPATH', $view_folder . DIRECTORY_SEPARATOR);
+
+if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_NAME'], $_SERVER['REQUEST_URI'])) {
+	$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+	if (substr($scriptDir, -7) === '/public') {
+		$parentDir = substr($scriptDir, 0, -7);
+		$requestPath = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+		if (strpos($requestPath, $scriptDir . '/') !== 0 && $requestPath !== $scriptDir) {
+			if ($parentDir === '' || strpos($requestPath, $parentDir . '/') === 0 || $requestPath === $parentDir) {
+				$_SERVER['SCRIPT_NAME'] = $parentDir . '/' . basename($_SERVER['SCRIPT_NAME']);
+			}
+		}
+	}
+}
 
 require_once BASEPATH . 'core/CodeIgniter.php';

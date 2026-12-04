@@ -22,11 +22,11 @@ class ConfigurationCheck
 	{
 		$environment = $settings['APP_ENV'] ?? '';
 		$validEnvironment = in_array($environment, ['development', 'testing', 'production'], true);
-		$supportedPhpVersion = PHP_VERSION_ID >= 80512 && PHP_VERSION_ID < 80700;
+		$supportedPhpVersion = PHP_VERSION_ID >= 70400;
 
 		$checks = [];
 		$checks[] = $this->result($validEnvironment, 'APP_ENV harus development, testing, atau production.');
-		$checks[] = $this->result($supportedPhpVersion, 'PHP harus seri 8.5 (minimal 8.5.12) atau 8.6, sesuai composer.json.');
+		$checks[] = $this->result($supportedPhpVersion, 'PHP minimal versi 7.4.');
 
 		foreach (['json', 'mbstring', 'session'] as $extension) {
 			$checks[] = $this->result(extension_loaded($extension), 'Ekstensi PHP ' . $extension . ' harus aktif.');

@@ -1,0 +1,126 @@
+<?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+#[\AllowDynamicProperties]
+class Paket extends Auth_Controller
+{
+	protected string $layout = 'layouts/geex';
+
+	public function __construct()
+	{
+		parent::__construct();
+		$this->load->model('Package_model', 'packageModel');
+		$this->data['auth_user'] = [
+			'id'    => $this->session->userdata('user_id'),
+			'name'  => $this->session->userdata('user_name') ?: 'Admin RentCar',
+			'email' => $this->session->userdata('user_email') ?: 'admin@rentcar.com',
+			'role'  => $this->session->userdata('user_role') ?: 'admin',
+		];
+	}
+
+	public function index(): void
+	{
+		$editId = (int) $this->input->get('edit');
+		$editPkg = $editId > 0 ? $this->packageModel->find($editId) : null;
+
+		$this->renderLayout('admin/paket', [
+			'title'            => 'Pilihan Paket Hemat — RentCar',
+			'page_title'       => 'Pilihan Paket Hemat',
+			'section_subtitle' => 'Skema Sewa Sesuai Kebutuhan Anda (Harian, Mingguan, Korporasi Bulanan)',
+			'active_menu'      => 'paket',
+			'packages'         => $this->packageModel->getOrdered(false),
+			'edit_pkg'         => $editPkg,
+			'flash_ok'         => $this->session->flashdata('crud_success'),
+			'flash_err'        => $this->session->flashdata('crud_error'),
+		]);
+	}
+
+	public function save(): void
+	{
+		if ($this->input->method(true) !== 'POST') {
+			redirect('panel/paket');
+			return;
+		}
+
+		$id   = (int) $this->input->post('id');
+		$name = trim((string) $this->input->post('name', true));
+
+		if ($name === '') {
+			$this->session->set_flashdata('crud_error', 'Nama paket wajib diisi.');
+			redirect('panel/paket' . ($id > 0 ? '?edit=' . $id : ''));
+			return;
+		}
+
+		$featuresRaw = (string) $this->input->post('features_text', true);
+		$lines = preg_split('/\r\n|\r|\n/', $featuresRaw) ?: [];
+		$features = [];
+		foreach ($lines as $line) {
+			$trimmed = trim($line);
+			if ($trimmed === '') {
+				continue;
+			}
+			$included = true;
+			if (strpos($trimmed, '- ') === 0) {
+				$included = false;
+				$trimmed = trim(substr($trimmed, 2));
+			}
+			if ($trimmed !== '') {
+				$features[] = ['text' => $trimmed, 'included' => $included];
+			}
+		}
+
+		$serviceType = (string) $this->input->post('service_type', true);
+		if (!in_array($serviceType, ['both', 'lepas_kunci', 'dengan_supir'], true)) {
+			$serviceType = 'both';
+		}
+
+		$priceAmount = max(0, (int) preg_replace('/[^0-9]/', '', (string) $this->input->post('price_amount')));
+		$priceLabel  = trim((string) $this->input->post('price_label', true));
+		if ($priceLabel === '') {
+			$priceLabel = 'Rp ' . number_format($priceAmount, 0, ',', '.');
+		}
+
+		$payload = [
+			'tag'            => trim((string) $this->input->post('tag', true)),
+			'name'           => $name,
+			'description'    => trim((string) $this->input->post('description', true)),
+			'price_amount'   => $priceAmount,
+			'price_label'    => $priceLabel,
+			'duration_label' => trim((string) $this->input->post('duration_label', true)) ?: '/ 24 Jam',
+			'service_type'   => $serviceType,
+			'badge_popular'  => trim((string) $this->input->post('badge_popular', true)),
+			'is_popular'     => $this->input->post('is_popular') ? 1 : 0,
+			'features'       => json_encode($features, JSON_UNESCAPED_UNICODE),
+			'cta_label'      => trim((string) $this->input->post('cta_label', true)) ?: 'Pilih Paket',
+			'sort_order'     => (int) $this->input->post('sort_order'),
+			'is_active'      => $this->input->post('is_active') ? 1 : 0,
+		];
+
+		if ($id > 0) {
+			$this->packageModel->update($id, $payload);
+			$this->session->set_flashdata('crud_success', 'Paket "' . $name . '" berhasil diperbarui.');
+		} else {
+			$this->packageModel->create($payload);
+			$this->session->set_flashdata('crud_success', 'Paket "' . $name . '" berhasil ditambahkan.');
+		}
+
+		redirect('panel/paket');
+	}
+
+	public function delete($id = null): void
+	{
+		if ($this->input->method(true) !== 'POST') {
+			redirect('panel/paket');
+			return;
+		}
+
+		$pkgId = (int) $id;
+		if ($pkgId > 0) {
+			$this->packageModel->delete($pkgId);
+			$this->session->set_flashdata('crud_success', 'Paket berhasil dihapus.');
+		}
+
+		redirect('panel/paket');
+	}
+}

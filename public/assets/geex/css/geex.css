@@ -1,0 +1,1064 @@
+/* ==========================================================================
+   RentCar Admin Panel — Geex Modern Admin Dashboard UI
+   Exact Geex Aesthetic: Soft #F6F6F9 Canvas, Floating White Sidebar,
+   Lavender Active Pill, 3-Column Dashboard, Teal/Coral/Purple Accents
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+	--gx-bg: #F6F6F9;
+	--gx-surface: #FFFFFF;
+	--gx-sidebar-w: 244px;
+	--gx-right-w: 300px;
+	--gx-text: #262632;
+	--gx-text-secondary: #5E5E72;
+	--gx-muted: #9898AA;
+	--gx-border: #ECECF2;
+	--gx-purple: #9B51E0;
+	--gx-purple-soft: #EFE4FA;
+	--gx-teal: #00A389;
+	--gx-teal-soft: #E3F6F2;
+	--gx-coral: #F05C6B;
+	--gx-coral-soft: #FDECEF;
+	--gx-amber: #F5B841;
+	--gx-amber-soft: #FEF6E4;
+	--gx-sky: #46C2FF;
+	--gx-radius-xl: 24px;
+	--gx-radius-lg: 20px;
+	--gx-radius-md: 14px;
+	--gx-shadow: 0 6px 24px rgba(24, 24, 42, 0.035);
+}
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+	font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--gx-text);
+	background-color: var(--gx-bg);
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--gx-purple);
+	text-decoration: none;
+}
+
+/* ==========================================================================
+   Preloader & Page Transition Overlay (Car Logo + RentCar only)
+   ========================================================================== */
+#preloader,
+#rentcar-nav-loader {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	background: #FFFFFF;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+#preloader.hidden {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+#rentcar-nav-loader {
+	display: none;
+}
+
+#rentcar-nav-loader.active {
+	display: flex;
+}
+
+.rentcar-loader-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 14px;
+	animation: rentcarPulse 1.3s ease-in-out infinite;
+}
+
+.rentcar-loader-icon {
+	width: 46px;
+	height: 46px;
+	border-radius: 14px;
+	background: linear-gradient(135deg, #9B51E0 0%, #F05C6B 100%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 8px 22px rgba(155, 81, 224, 0.28);
+}
+
+.rentcar-loader-text {
+	font-size: 25px;
+	font-weight: 800;
+	color: var(--gx-text);
+	letter-spacing: -0.5px;
+}
+
+@keyframes rentcarPulse {
+	0%, 100% { transform: scale(1); opacity: 1; }
+	50% { transform: scale(0.97); opacity: 0.85; }
+}
+
+/* ==========================================================================
+   Geex App Shell (Floating Sidebar + Main Workspace)
+   ========================================================================== */
+.gx-shell {
+	display: flex;
+	min-height: 100vh;
+	padding: 20px;
+	gap: 26px;
+}
+
+/* Floating White Sidebar */
+.gx-sidebar {
+	width: var(--gx-sidebar-w);
+	min-width: var(--gx-sidebar-w);
+	background: var(--gx-surface);
+	border-radius: var(--gx-radius-xl);
+	box-shadow: var(--gx-shadow);
+	padding: 26px 18px 24px;
+	display: flex;
+	flex-direction: column;
+	position: sticky;
+	top: 20px;
+	height: calc(100vh - 40px);
+	overflow-y: auto;
+	z-index: 1020;
+	transition: transform 0.22s ease;
+}
+
+.gx-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 8px 24px;
+}
+
+.gx-brand-mark {
+	width: 42px;
+	height: 42px;
+	min-width: 42px;
+	border-radius: 14px;
+	background: linear-gradient(135deg, #9B51E0 0%, #C064EC 52%, #F05C6B 100%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 6px 16px rgba(155, 81, 224, 0.24);
+}
+
+.gx-brand-text strong {
+	display: block;
+	font-size: 20px;
+	font-weight: 800;
+	color: var(--gx-text);
+	line-height: 1.1;
+	letter-spacing: -0.4px;
+}
+
+.gx-brand-text span {
+	display: block;
+	font-size: 10.5px;
+	color: var(--gx-muted);
+	margin-top: 2px;
+}
+
+.gx-nav {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	flex: 1;
+}
+
+.gx-nav-item {
+	margin-bottom: 6px;
+}
+
+.gx-nav-link {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	padding: 12px 16px;
+	border-radius: var(--gx-radius-md);
+	color: var(--gx-text-secondary);
+	font-size: 13.5px;
+	font-weight: 500;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gx-nav-link i {
+	width: 18px;
+	text-align: center;
+	font-size: 15px;
+	color: var(--gx-muted);
+	transition: color 0.15s ease;
+}
+
+.gx-nav-link:hover {
+	background-color: #F7F3FC;
+	color: var(--gx-purple);
+}
+
+.gx-nav-link:hover i {
+	color: var(--gx-purple);
+}
+
+.gx-nav-link.active {
+	background-color: var(--gx-purple-soft);
+	color: var(--gx-purple);
+	font-weight: 600;
+}
+
+.gx-nav-link.active i {
+	color: var(--gx-purple);
+}
+
+.gx-sidebar-footer {
+	padding: 18px 10px 4px;
+	border-top: 1px solid #F3F3F7;
+	margin-top: 16px;
+}
+
+.gx-sidebar-footer strong {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--gx-text-secondary);
+}
+
+.gx-sidebar-footer span {
+	display: block;
+	font-size: 10.5px;
+	color: var(--gx-muted);
+	margin-top: 3px;
+}
+
+/* ==========================================================================
+   Main Content Area (Header + Body)
+   ========================================================================== */
+.gx-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.gx-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 24px;
+	padding: 4px 2px 0;
+}
+
+.gx-topbar-left {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.gx-mobile-toggle {
+	display: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	border: 1px solid var(--gx-border);
+	background: var(--gx-surface);
+	color: var(--gx-text);
+	font-size: 16px;
+	cursor: pointer;
+	align-items: center;
+	justify-content: center;
+}
+
+.gx-page-title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 800;
+	color: var(--gx-text);
+	letter-spacing: -0.5px;
+	line-height: 1.2;
+}
+
+.gx-page-subtitle {
+	margin: 4px 0 0;
+	font-size: 13px;
+	color: var(--gx-muted);
+}
+
+.gx-topbar-right {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+/* Topbar Icon Buttons + Geex Floating Badges */
+.gx-icon-btn {
+	position: relative;
+	width: 42px;
+	height: 42px;
+	border-radius: 14px;
+	border: 0;
+	background: var(--gx-surface);
+	color: var(--gx-text-secondary);
+	font-size: 17px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: var(--gx-shadow);
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gx-icon-btn:hover {
+	background-color: var(--gx-purple-soft);
+	color: var(--gx-purple);
+}
+
+.gx-badge {
+	position: absolute;
+	top: -5px;
+	right: -5px;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 8px;
+	font-size: 10.5px;
+	font-weight: 700;
+	color: #FFFFFF;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.gx-badge.amber { background: var(--gx-amber); }
+.gx-badge.sky   { background: var(--gx-sky); }
+
+/* Dropdown Wrapper */
+.gx-dropdown {
+	position: relative;
+}
+
+.gx-avatar-btn {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	border: 2px solid #FFFFFF;
+	background: linear-gradient(135deg, #9B51E0 0%, #7C3AED 100%);
+	color: #FFFFFF;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 14px rgba(155, 81, 224, 0.25);
+}
+
+.gx-dropdown-menu {
+	position: absolute;
+	top: calc(100% + 10px);
+	right: 0;
+	min-width: 220px;
+	background: var(--gx-surface);
+	border: 1px solid var(--gx-border);
+	border-radius: 16px;
+	box-shadow: 0 12px 32px rgba(24, 24, 42, 0.1);
+	padding: 8px;
+	display: none;
+	z-index: 1050;
+}
+
+.gx-dropdown.open .gx-dropdown-menu {
+	display: block;
+}
+
+.gx-dropdown-header {
+	padding: 10px 12px;
+	border-bottom: 1px solid #F2F2F7;
+	margin-bottom: 6px;
+}
+
+.gx-dropdown-header strong {
+	display: block;
+	font-size: 13.5px;
+	color: var(--gx-text);
+}
+
+.gx-dropdown-header small {
+	font-size: 11.5px;
+	color: var(--gx-muted);
+}
+
+.gx-dropdown-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 12px;
+	border-radius: 10px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--gx-text-secondary);
+	transition: background-color 0.12s ease;
+}
+
+.gx-dropdown-item:hover {
+	background-color: #F6F4FB;
+	color: var(--gx-purple);
+}
+
+.gx-dropdown-item.danger {
+	color: var(--gx-coral);
+}
+
+.gx-dropdown-item.danger:hover {
+	background-color: var(--gx-coral-soft);
+	color: var(--gx-coral);
+}
+
+/* ==========================================================================
+   Geex Dashboard 2-Part Workspace (Center + Right Rail)
+   ========================================================================== */
+.gx-dashboard-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--gx-right-w);
+	gap: 26px;
+	align-items: start;
+}
+
+.gx-center-col {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	min-width: 0;
+}
+
+.gx-right-col {
+	display: flex;
+	flex-direction: column;
+	gap: 26px;
+	min-width: 0;
+}
+
+/* White Rounded Cards */
+.gx-card {
+	background: var(--gx-surface);
+	border-radius: var(--gx-radius-lg);
+	box-shadow: var(--gx-shadow);
+	padding: 22px 24px;
+}
+
+.gx-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.gx-card-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--gx-text);
+}
+
+.gx-card-link {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--gx-purple);
+}
+
+.gx-card-link:hover {
+	text-decoration: underline;
+}
+
+/* Row 1: 3 KPI Cards */
+.gx-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.gx-kpi-card {
+	background: var(--gx-surface);
+	border-radius: var(--gx-radius-lg);
+	box-shadow: var(--gx-shadow);
+	padding: 20px 22px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.gx-kpi-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--gx-muted);
+	margin-bottom: 6px;
+}
+
+.gx-kpi-val {
+	display: block;
+	font-size: 24px;
+	font-weight: 800;
+	color: var(--gx-text);
+	line-height: 1.15;
+	letter-spacing: -0.4px;
+}
+
+.gx-kpi-delta {
+	display: inline-block;
+	margin-top: 10px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.gx-kpi-delta.teal   { color: var(--gx-teal); }
+.gx-kpi-delta.coral  { color: var(--gx-coral); }
+.gx-kpi-delta.purple { color: var(--gx-purple); }
+
+/* Legend Dots */
+.gx-legend {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+	font-size: 12px;
+	color: var(--gx-muted);
+}
+
+.gx-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.gx-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	display: inline-block;
+}
+
+.gx-dot.teal   { background: var(--gx-teal); }
+.gx-dot.amber  { background: var(--gx-amber); }
+.gx-dot.purple { background: var(--gx-purple); }
+.gx-dot.coral  { background: var(--gx-coral); }
+
+/* Row 3: 2 Equal Cards */
+.gx-two-col {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+
+/* Empty Chart Placeholder (Geex Clean Grid) */
+.gx-empty-chart {
+	border: 1px dashed #E1E1EC;
+	background: #FAFAFD;
+	border-radius: 16px;
+	padding: 42px 20px;
+	text-align: center;
+	color: var(--gx-muted);
+}
+
+.gx-empty-chart i {
+	font-size: 24px;
+	color: #C4B5DC;
+	margin-bottom: 8px;
+	display: block;
+}
+
+.gx-empty-chart p {
+	margin: 0;
+	font-size: 12.5px;
+}
+
+/* Weekly Bar Track (Empty Geex Pills) */
+.gx-week-hero {
+	display: flex;
+	align-items: baseline;
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.gx-week-hero strong {
+	font-size: 32px;
+	font-weight: 800;
+	color: var(--gx-teal);
+	line-height: 1;
+}
+
+.gx-week-hero span {
+	font-size: 12px;
+	color: var(--gx-muted);
+}
+
+.gx-week-bars {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 10px;
+	align-items: end;
+	height: 128px;
+	padding-top: 10px;
+}
+
+.gx-week-bar-col {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	height: 100%;
+	justify-content: flex-end;
+}
+
+.gx-week-bar-pill {
+	width: 100%;
+	max-width: 28px;
+	height: 22px;
+	border-radius: 9px;
+	background: #F1E8FB;
+}
+
+.gx-week-bar-col span {
+	font-size: 11px;
+	color: var(--gx-muted);
+}
+
+/* Donut Summary (Empty) */
+.gx-donut-empty {
+	width: 128px;
+	height: 128px;
+	border-radius: 50%;
+	border: 18px solid #F0EDF6;
+	margin: 8px auto 18px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--gx-muted);
+}
+
+.gx-summary-stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	text-align: center;
+	padding-top: 10px;
+	border-top: 1px solid #F3F3F8;
+}
+
+.gx-summary-stats span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	font-size: 11px;
+	color: var(--gx-muted);
+}
+
+.gx-summary-stats strong {
+	display: block;
+	font-size: 18px;
+	font-weight: 800;
+	color: var(--gx-text);
+	margin-top: 4px;
+}
+
+/* Right Rail Sections (Exact Geex Style) */
+.gx-rail-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--gx-text);
+}
+
+.gx-rail-sub {
+	margin: 4px 0 16px;
+	font-size: 12px;
+	color: var(--gx-muted);
+}
+
+.gx-status-bars {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 10px;
+	align-items: end;
+	height: 130px;
+	padding: 12px 6px 0;
+}
+
+.gx-status-col {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	height: 100%;
+	justify-content: flex-end;
+}
+
+.gx-status-track {
+	width: 7px;
+	height: 86px;
+	border-radius: 999px;
+	background: #EAEAF2;
+	position: relative;
+	overflow: hidden;
+}
+
+.gx-status-col span {
+	font-size: 10.5px;
+	color: var(--gx-muted);
+}
+
+.gx-rail-empty-card {
+	background: var(--gx-surface);
+	border-radius: 16px;
+	box-shadow: var(--gx-shadow);
+	padding: 20px 18px;
+	text-align: center;
+	color: var(--gx-muted);
+	font-size: 12.5px;
+}
+
+.gx-timeline {
+	position: relative;
+	padding-left: 22px;
+}
+
+.gx-timeline::before {
+	content: '';
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	bottom: 6px;
+	width: 2px;
+	background: #E8E6F2;
+}
+
+.gx-timeline-item {
+	position: relative;
+	padding-bottom: 8px;
+}
+
+.gx-timeline-dot {
+	position: absolute;
+	left: -21px;
+	top: 4px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #FFFFFF;
+	border: 2.5px solid var(--gx-purple);
+}
+
+.gx-timeline-item strong {
+	display: block;
+	font-size: 12.5px;
+	color: var(--gx-text);
+	margin-bottom: 4px;
+}
+
+.gx-timeline-item p {
+	margin: 0;
+	font-size: 12px;
+	color: var(--gx-muted);
+}
+
+/* Mobile Backdrop */
+.gx-sidebar-backdrop {
+	display: none;
+	position: fixed;
+	inset: 0;
+	background: rgba(24, 24, 42, 0.35);
+	z-index: 1015;
+}
+
+.gx-sidebar-backdrop.open {
+	display: block;
+}
+
+/* Responsive */
+@media (max-width: 1279px) {
+	.gx-dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 991px) {
+	.gx-shell {
+		padding: 16px;
+	}
+	.gx-sidebar {
+		position: fixed;
+		top: 16px;
+		left: 16px;
+		height: calc(100vh - 32px);
+		transform: translateX(-120%);
+	}
+	body.gx-mobile-open .gx-sidebar {
+		transform: translateX(0);
+	}
+	.gx-mobile-toggle {
+		display: inline-flex;
+	}
+}
+
+@media (max-width: 767px) {
+	.gx-kpi-grid,
+	.gx-two-col {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ==========================================================================
+   Geex Login Page
+   ========================================================================== */
+.gx-auth-page {
+	min-height: 100vh;
+	background: var(--gx-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.gx-auth-card {
+	width: 100%;
+	max-width: 400px;
+	background: var(--gx-surface);
+	border-radius: var(--gx-radius-xl);
+	box-shadow: 0 14px 40px rgba(24, 24, 42, 0.06);
+	padding: 38px 34px;
+}
+
+.gx-auth-brand {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.gx-auth-sub {
+	text-align: center;
+	font-size: 13px;
+	color: var(--gx-muted);
+	margin: 0 0 28px;
+}
+
+.gx-form-group {
+	margin-bottom: 18px;
+	position: relative;
+}
+
+.gx-form-label {
+	display: block;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--gx-text-secondary);
+	margin-bottom: 7px;
+}
+
+.gx-form-control {
+	width: 100%;
+	height: 44px;
+	padding: 10px 14px;
+	font-family: inherit;
+	font-size: 13.5px;
+	color: var(--gx-text);
+	background: #FAFAFD;
+	border: 1px solid #E5E5F0;
+	border-radius: 12px;
+	outline: none;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gx-form-control:focus {
+	background: #FFFFFF;
+	border-color: var(--gx-purple);
+}
+
+.gx-pass-toggle {
+	position: absolute;
+	right: 14px;
+	top: 37px;
+	border: 0;
+	background: none;
+	color: var(--gx-muted);
+	cursor: pointer;
+	font-size: 14px;
+	padding: 0;
+}
+
+.gx-btn-primary {
+	width: 100%;
+	height: 46px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--gx-purple);
+	color: #FFFFFF;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow: 0 8px 20px rgba(155, 81, 224, 0.25);
+	transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.gx-btn-primary:hover {
+	background: #873FD0;
+}
+
+.gx-alert {
+	padding: 11px 14px;
+	border-radius: 12px;
+	font-size: 12.5px;
+	margin-bottom: 18px;
+}
+
+.gx-alert-danger {
+	background: var(--gx-coral-soft);
+	color: #B42333;
+}
+
+.gx-alert-success {
+	background: var(--gx-teal-soft);
+	color: #007562;
+}
+
+
+/* ==========================================================================
+   Geex CRUD Layout, Tables, Pills & Buttons
+   ========================================================================== */
+.gx-crud-grid {
+	display: grid;
+	grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+	gap: 22px;
+	align-items: start;
+}
+
+.gx-form-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.gx-form-row-3 {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.gx-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12.5px;
+	color: var(--gx-text-secondary);
+	cursor: pointer;
+}
+
+.gx-table-wrap {
+	overflow-x: auto;
+}
+
+.gx-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.gx-table th {
+	text-align: left;
+	padding: 10px 12px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	color: var(--gx-muted);
+	border-bottom: 1px solid var(--gx-border);
+}
+
+.gx-table td {
+	padding: 13px 12px;
+	border-bottom: 1px solid #F3F3F8;
+	vertical-align: middle;
+}
+
+.gx-thumb {
+	width: 56px;
+	height: 40px;
+	border-radius: 10px;
+	object-fit: cover;
+	background: #F4F4F9;
+	flex-shrink: 0;
+}
+
+.gx-thumb-empty {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--gx-muted);
+}
+
+.gx-pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.gx-pill.purple { background: var(--gx-purple-soft); color: var(--gx-purple); }
+.gx-pill.teal   { background: var(--gx-teal-soft); color: var(--gx-teal); }
+.gx-pill.amber  { background: var(--gx-amber-soft); color: #B7790A; }
+.gx-pill.coral  { background: var(--gx-coral-soft); color: var(--gx-coral); }
+
+.gx-btn-sm {
+	display: inline-block;
+	padding: 6px 12px;
+	border-radius: 9px;
+	font-size: 12px;
+	font-weight: 600;
+	border: 0;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.gx-btn-sm.edit {
+	background: var(--gx-purple-soft);
+	color: var(--gx-purple);
+	margin-right: 4px;
+}
+
+.gx-btn-sm.delete {
+	background: var(--gx-coral-soft);
+	color: var(--gx-coral);
+}
+
+@media (max-width: 1199px) {
+	.gx-crud-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 640px) {
+	.gx-form-row,
+	.gx-form-row-3 {
+		grid-template-columns: 1fr;
+	}
+}

@@ -23,7 +23,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = env('APP_URL', 'http://localhost/');
+$config['base_url'] = env('APP_URL', 'http://localhost/rental_landing/');
 
 /*
 |--------------------------------------------------------------------------
