@@ -21,15 +21,18 @@ class Paket extends Auth_Controller
 
 	public function index(): void
 	{
-		$editId = (int) $this->input->get('edit');
+		$page    = max(1, (int) $this->input->get('page'));
+		$editId  = (int) $this->input->get('edit');
 		$editPkg = $editId > 0 ? $this->packageModel->find($editId) : null;
+		$paged   = $this->packageModel->paginatePackages($page, 8);
 
 		$this->renderLayout('admin/paket', [
 			'title'            => 'Pilihan Paket Hemat — RentCar',
 			'page_title'       => 'Pilihan Paket Hemat',
 			'section_subtitle' => 'Skema Sewa Sesuai Kebutuhan Anda (Harian, Mingguan, Korporasi Bulanan)',
 			'active_menu'      => 'paket',
-			'packages'         => $this->packageModel->getOrdered(false),
+			'packages'         => $paged['items'],
+			'pagination'       => $paged,
 			'edit_pkg'         => $editPkg,
 			'flash_ok'         => $this->session->flashdata('crud_success'),
 			'flash_err'        => $this->session->flashdata('crud_error'),
@@ -78,7 +81,27 @@ class Paket extends Auth_Controller
 		$priceAmount = max(0, (int) preg_replace('/[^0-9]/', '', (string) $this->input->post('price_amount')));
 		$priceLabel  = trim((string) $this->input->post('price_label', true));
 		if ($priceLabel === '') {
-			$priceLabel = 'Rp ' . number_format($priceAmount, 0, ',', '.');
+			if ($priceAmount >= 1000000) {
+				$jt = rtrim(rtrim(number_format($priceAmount / 1000000, 2, '.', ''), '0'), '.');
+				$priceLabel = 'Rp ' . $jt . 'jt';
+			} elseif ($priceAmount >= 1000) {
+				$rb = rtrim(rtrim(number_format($priceAmount / 1000, 1, '.', ''), '0'), '.');
+				$priceLabel = 'Rp ' . $rb . 'rb';
+			} else {
+				$priceLabel = 'Rp ' . number_format($priceAmount, 0, ',', '.');
+			}
+		}
+
+		$existing = $id > 0 ? $this->packageModel->find($id) : null;
+		$hasFeaturesField = $this->input->post('features_text') !== null;
+		$featuresJson = $hasFeaturesField
+			? json_encode($features, JSON_UNESCAPED_UNICODE)
+			: ($existing ? (string) ($existing->features ?? '[]') : '[]');
+
+		$isPopular    = $this->input->post('is_popular') ? 1 : 0;
+		$badgePopular = trim((string) $this->input->post('badge_popular', true));
+		if ($isPopular && $badgePopular === '') {
+			$badgePopular = 'PAKET POPULER';
 		}
 
 		$payload = [
@@ -89,11 +112,11 @@ class Paket extends Auth_Controller
 			'price_label'    => $priceLabel,
 			'duration_label' => trim((string) $this->input->post('duration_label', true)) ?: '/ 24 Jam',
 			'service_type'   => $serviceType,
-			'badge_popular'  => trim((string) $this->input->post('badge_popular', true)),
-			'is_popular'     => $this->input->post('is_popular') ? 1 : 0,
-			'features'       => json_encode($features, JSON_UNESCAPED_UNICODE),
-			'cta_label'      => trim((string) $this->input->post('cta_label', true)) ?: 'Pilih Paket',
-			'sort_order'     => (int) $this->input->post('sort_order'),
+			'badge_popular'  => $badgePopular,
+			'is_popular'     => $isPopular,
+			'features'       => $featuresJson,
+			'cta_label'      => trim((string) $this->input->post('cta_label', true)) ?: ('Pilih ' . $name),
+			'sort_order'     => max(1, (int) ($this->input->post('sort_order') ?: ($existing ? $existing->sort_order : 1))),
 			'is_active'      => $this->input->post('is_active') ? 1 : 0,
 		];
 

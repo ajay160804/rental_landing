@@ -21,15 +21,18 @@ class Armada extends Auth_Controller
 
 	public function index(): void
 	{
-		$editId = (int) $this->input->get('edit');
+		$page    = max(1, (int) $this->input->get('page'));
+		$editId  = (int) $this->input->get('edit');
 		$editCar = $editId > 0 ? $this->carModel->find($editId) : null;
+		$paged   = $this->carModel->paginateCatalog($page, 8);
 
 		$this->renderLayout('admin/armada', [
 			'title'            => 'Armada Mobil — RentCar',
 			'page_title'       => 'Armada Mobil',
 			'section_subtitle' => 'Kelola Katalog Mobil Siap Meluncur (Lepas Kunci & Dengan Supir)',
 			'active_menu'      => 'armada',
-			'cars'             => $this->carModel->searchCatalog([]),
+			'cars'             => $paged['items'],
+			'pagination'       => $paged,
 			'edit_car'         => $editCar,
 			'flash_ok'         => $this->session->flashdata('crud_success'),
 			'flash_err'        => $this->session->flashdata('crud_error'),
@@ -62,6 +65,17 @@ class Armada extends Auth_Controller
 			$imageUrl = $uploaded;
 		}
 
+		$allowSelf   = $this->input->post('allow_self_drive') ? 1 : 0;
+		$allowDriver = $this->input->post('allow_with_driver') ? 1 : 0;
+		$rawStatus   = (string) $this->input->post('status', true);
+		$status      = in_array($rawStatus, ['tersedia', 'disewa', 'perawatan', 'tidak_tersedia'], true)
+			? $rawStatus
+			: 'tersedia';
+
+		if (!$allowSelf && !$allowDriver && $status === 'tersedia') {
+			$status = 'tidak_tersedia';
+		}
+
 		$payload = [
 			'name'              => $name,
 			'category'          => trim((string) $this->input->post('category', true)) ?: 'MPV Keluarga',
@@ -75,11 +89,9 @@ class Armada extends Auth_Controller
 			'features'          => trim((string) $this->input->post('features', true)),
 			'price_self_drive'  => max(0, (int) preg_replace('/[^0-9]/', '', (string) $this->input->post('price_self_drive'))),
 			'price_with_driver' => max(0, (int) preg_replace('/[^0-9]/', '', (string) $this->input->post('price_with_driver'))),
-			'allow_self_drive'  => $this->input->post('allow_self_drive') ? 1 : 0,
-			'allow_with_driver' => $this->input->post('allow_with_driver') ? 1 : 0,
-			'status'            => in_array($this->input->post('status', true), ['tersedia', 'disewa', 'perawatan'], true)
-				? (string) $this->input->post('status', true)
-				: 'tersedia',
+			'allow_self_drive'  => $allowSelf,
+			'allow_with_driver' => $allowDriver,
+			'status'            => $status,
 			'is_featured'       => $this->input->post('is_featured') ? 1 : 0,
 		];
 

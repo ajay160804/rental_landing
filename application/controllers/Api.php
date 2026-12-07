@@ -20,7 +20,7 @@ class Api extends Public_Controller
 		parent::__construct();
 		$this->output
 			->set_header('Access-Control-Allow-Origin: *')
-			->set_header('Access-Control-Allow-Methods: GET, OPTIONS')
+			->set_header('Access-Control-Allow-Methods: GET, POST, OPTIONS')
 			->set_header('Access-Control-Allow-Headers: Content-Type, Accept, X-Requested-With');
 
 		if ($this->input->method(true) === 'OPTIONS') {
@@ -31,6 +31,8 @@ class Api extends Public_Controller
 		$this->load->model('Car_model', 'carModel');
 		$this->load->model('Package_model', 'packageModel');
 		$this->load->model('Service_config_model', 'serviceModel');
+		$this->load->model('Setting_model', 'settingModel');
+		$this->load->model('Message_model', 'messageModel');
 	}
 
 	/**
@@ -42,6 +44,7 @@ class Api extends Public_Controller
 		$carsRaw  = $this->carModel->searchCatalog([]);
 		$cars     = array_map([$this, 'formatCar'], $carsRaw);
 		$packages = array_map([$this, 'formatPackage'], $this->packageModel->getOrdered(true));
+		$settings = $this->settingModel->getAllMap();
 
 		$featured = null;
 		foreach ($cars as $car) {
@@ -55,12 +58,80 @@ class Api extends Public_Controller
 		}
 
 		$this->success([
+			'settings'     => [
+				'business_name'    => $settings['business_name'] ?? 'RentCar',
+				'whatsapp_number'  => $settings['whatsapp_number'] ?? '',
+				'business_email'   => $settings['business_email'] ?? '',
+				'business_hours'   => $settings['business_hours'] ?? '',
+				'business_address' => $settings['business_address'] ?? '',
+			],
 			'services'     => $services,
 			'featured_car' => $featured,
 			'categories'   => $this->carModel->getCategories(),
 			'cars'         => $cars,
 			'packages'     => $packages,
 		], 'RentCar landing data loaded.');
+	}
+
+	/**
+	 * GET /api/settings
+	 */
+	public function settings(): void
+	{
+		$settings = $this->settingModel->getAllMap();
+		$this->success([
+			'business_name'    => $settings['business_name'] ?? 'RentCar',
+			'whatsapp_number'  => $settings['whatsapp_number'] ?? '',
+			'business_email'   => $settings['business_email'] ?? '',
+			'business_hours'   => $settings['business_hours'] ?? '',
+			'business_address' => $settings['business_address'] ?? '',
+		], 'Business settings loaded.');
+	}
+
+	/**
+	 * POST /api/messages — submit inquiry/message from landing page to admin inbox.
+	 */
+	public function create_message(): void
+	{
+		if ($this->input->method(true) !== 'POST') {
+			$this->error('Method not allowed.', 405, [], 'METHOD_NOT_ALLOWED');
+			return;
+		}
+
+		try {
+			$this->throttle('api_messages', 15, 60);
+		} catch (Throwable $e) {
+			$this->handleException($e);
+			return;
+		}
+
+		$json = $this->inputJson();
+		$src  = !empty($json) ? $json : ($this->input->post(null, true) ?: []);
+
+		$name    = trim((string) ($src['name'] ?? ''));
+		$phone   = trim((string) ($src['phone'] ?? ''));
+		$email   = trim((string) ($src['email'] ?? ''));
+		$subject = trim((string) ($src['subject'] ?? 'Pertanyaan Landing Page'));
+		$msg     = trim((string) ($src['message'] ?? ''));
+
+		if ($name === '' || $msg === '') {
+			$this->error('Nama dan isi pesan wajib diisi.', 422, [
+				'name'    => $name === '' ? 'Nama wajib diisi.' : null,
+				'message' => $msg === '' ? 'Pesan wajib diisi.' : null,
+			], 'VALIDATION_ERROR');
+			return;
+		}
+
+		$id = $this->messageModel->create([
+			'sender_name'  => substr($name, 0, 140),
+			'sender_phone' => substr($phone, 0, 32),
+			'sender_email' => substr($email, 0, 160),
+			'subject'      => substr($subject ?: 'Pertanyaan Landing Page', 0, 180),
+			'message'      => substr($msg, 0, 3000),
+			'is_read'      => 0,
+		]);
+
+		$this->success(['id' => (int) $id], 'Pesan berhasil dikirim. Tim kami akan segera menghubungi Anda.', 201);
 	}
 
 	/**
@@ -179,6 +250,13 @@ class Api extends Public_Controller
 		$selfPrice   = (int) $row->price_self_drive;
 		$driverPrice = (int) $row->price_with_driver;
 
+		$allowSelf   = (bool) $row->allow_self_drive;
+		$allowDriver = (bool) $row->allow_with_driver;
+		$status      = (string) $row->status;
+		if (!$allowSelf && !$allowDriver && $status === 'tersedia') {
+			$status = 'tidak_tersedia';
+		}
+
 		return [
 			'id'                  => (int) $row->id,
 			'name'                => (string) $row->name,
@@ -195,9 +273,9 @@ class Api extends Public_Controller
 			'price_with_driver'   => $driverPrice,
 			'price_self_formatted'   => 'Rp ' . number_format($selfPrice, 0, ',', '.'),
 			'price_driver_formatted' => 'Rp ' . number_format($driverPrice, 0, ',', '.'),
-			'allow_self_drive'    => (bool) $row->allow_self_drive,
-			'allow_with_driver'   => (bool) $row->allow_with_driver,
-			'status'              => (string) $row->status,
+			'allow_self_drive'    => $allowSelf,
+			'allow_with_driver'   => $allowDriver,
+			'status'              => $status,
 			'is_featured'         => (bool) $row->is_featured,
 		];
 	}
@@ -213,6 +291,12 @@ class Api extends Public_Controller
 			$features = [];
 		}
 
+		$isPopular    = (bool) $row->is_popular;
+		$badgePopular = trim((string) ($row->badge_popular ?? ''));
+		if ($isPopular && $badgePopular === '') {
+			$badgePopular = 'PAKET POPULER';
+		}
+
 		return [
 			'id'             => (int) $row->id,
 			'tag'            => (string) ($row->tag ?? ''),
@@ -222,8 +306,8 @@ class Api extends Public_Controller
 			'price_label'    => (string) $row->price_label,
 			'duration_label' => (string) $row->duration_label,
 			'service_type'   => (string) $row->service_type,
-			'badge_popular'  => (string) ($row->badge_popular ?? ''),
-			'is_popular'     => (bool) $row->is_popular,
+			'badge_popular'  => $badgePopular,
+			'is_popular'     => $isPopular,
 			'features'       => array_values($features),
 			'cta_label'      => (string) $row->cta_label,
 			'sort_order'     => (int) $row->sort_order,

@@ -31,7 +31,15 @@ class MY_Controller extends CI_Controller
 	{
 		parent::__construct();
 		$this->setSecurityHeaders();
-		$this->data['app_name']   = env('APP_NAME', 'CodeIgniter 3');
+		$brandName = env('APP_NAME', 'RentCar');
+		if (isset($this->db) && $this->db->table_exists('app_settings')) {
+			$row = $this->db->select('setting_value')->where('setting_key', 'business_name')->limit(1)->get('app_settings')->row();
+			if ($row && trim((string) $row->setting_value) !== '') {
+				$brandName = trim((string) $row->setting_value);
+			}
+		}
+		$this->data['brand_name'] = $brandName;
+		$this->data['app_name']   = $brandName;
 		$this->data['request_id'] = request_id();
 	}
 
@@ -327,5 +335,124 @@ class Auth_Controller extends MY_Controller
 			}
 			redirect('login');
 		}
+
+		$this->loadTopbarAlerts();
+	}
+
+	/**
+	 * Populate live Messages and Notifications from rental_base for topbar dropdowns.
+	 */
+	protected function loadTopbarAlerts(): void
+	{
+		$msgData = ['unread_count' => 0, 'items' => []];
+		$notifItems = [];
+
+		if (!isset($this->db)) {
+			$this->data['topbar_messages']      = $msgData;
+			$this->data['topbar_notifications'] = ['count' => 0, 'items' => []];
+			return;
+		}
+
+		// 1. Live Messages from messages table
+		if ($this->db->table_exists('messages')) {
+			$msgData['unread_count'] = (int) $this->db->where('is_read', 0)->count_all_results('messages');
+			$msgData['items'] = $this->db
+				->from('messages')
+				->order_by('is_read', 'ASC')
+				->order_by('id', 'DESC')
+				->limit(5)
+				->get()
+				->result();
+		}
+
+		// 2. Live Operational Notifications from orders & cars
+		$today = date('Y-m-d');
+		if ($this->db->table_exists('orders')) {
+			// Pending orders awaiting confirmation
+			$pendingOrders = $this->db
+				->from('orders')
+				->where('status', 'menunggu')
+				->order_by('id', 'DESC')
+				->limit(4)
+				->get()
+				->result();
+
+			foreach ($pendingOrders as $po) {
+				$notifItems[] = [
+					'type'  => 'amber',
+					'icon'  => 'fas fa-clock',
+					'title' => 'Pesanan Menunggu: ' . $po->booking_code,
+					'desc'  => $po->customer_name . ' — ' . $po->car_name,
+					'url'   => base_url('panel/pesanan?status=menunggu'),
+				];
+			}
+
+			// Overdue or due-today active rentals
+			$dueRentals = $this->db
+				->from('orders')
+				->where('status', 'disewa')
+				->where('end_date <=', $today)
+				->order_by('end_date', 'ASC')
+				->limit(4)
+				->get()
+				->result();
+
+			foreach ($dueRentals as $dr) {
+				$isLate = $dr->end_date < $today;
+				$notifItems[] = [
+					'type'  => $isLate ? 'coral' : 'amber',
+					'icon'  => 'fas fa-exclamation-circle',
+					'title' => ($isLate ? 'Terlambat Kembali: ' : 'Jatuh Tempo Hari Ini: ') . $dr->booking_code,
+					'desc'  => $dr->car_name . ' (' . $dr->customer_name . ') — batas ' . $dr->end_date,
+					'url'   => base_url('panel/pesanan?status=disewa'),
+				];
+			}
+
+			// Active ongoing rentals (upcoming return)
+			$ongoingRentals = $this->db
+				->from('orders')
+				->where('status', 'disewa')
+				->where('end_date >', $today)
+				->order_by('end_date', 'ASC')
+				->limit(3)
+				->get()
+				->result();
+
+			foreach ($ongoingRentals as $or) {
+				$notifItems[] = [
+					'type'  => 'purple',
+					'icon'  => 'fas fa-car-side',
+					'title' => 'Sedang Disewa: ' . $or->car_name,
+					'desc'  => $or->customer_name . ' — kembali ' . $or->end_date,
+					'url'   => base_url('panel/pesanan?status=disewa'),
+				];
+			}
+		}
+
+		if ($this->db->table_exists('cars')) {
+			$maintCars = $this->db
+				->from('cars')
+				->where('status', 'perawatan')
+				->order_by('updated_at', 'DESC')
+				->limit(3)
+				->get()
+				->result();
+
+			foreach ($maintCars as $mc) {
+				$notifItems[] = [
+					'type'  => 'coral',
+					'icon'  => 'fas fa-tools',
+					'title' => 'Unit Dalam Perawatan',
+					'desc'  => $mc->name . ' sedang tidak dapat disewakan',
+					'url'   => base_url('panel/armada'),
+				];
+			}
+		}
+
+		$this->data['topbar_messages'] = $msgData;
+		$this->data['topbar_notifications'] = [
+			'count' => count($notifItems),
+			'items' => array_slice($notifItems, 0, 6),
+		];
 	}
 }

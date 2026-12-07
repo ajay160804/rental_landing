@@ -66,11 +66,34 @@ $route['panel/paket/delete/(:num)'] = 'paket/delete/$1';
 $route['panel/layanan'] = 'layanan/index';
 $route['panel/layanan/save'] = 'layanan/save';
 
+$route['panel/pesanan'] = 'pesanan/index';
+$route['panel/pesanan/save'] = 'pesanan/save';
+$route['panel/pesanan/return'] = 'pesanan/process_return';
+$route['panel/pesanan/delete/(:num)'] = 'pesanan/delete/$1';
+
+$route['panel/pelanggan'] = 'pelanggan/index';
+$route['panel/pelanggan/save'] = 'pelanggan/save';
+$route['panel/pelanggan/delete/(:num)'] = 'pelanggan/delete/$1';
+
+$route['panel/pesan'] = 'pesan/index';
+$route['panel/pesan/read/(:num)'] = 'pesan/mark_read/$1';
+$route['panel/pesan/read-all'] = 'pesan/mark_all_read';
+$route['panel/pesan/delete/(:num)'] = 'pesan/delete/$1';
+
+$route['panel/laporan'] = 'laporan/index';
+$route['panel/laporan/export'] = 'laporan/export';
+
+$route['panel/pengaturan'] = 'pengaturan/index';
+$route['panel/pengaturan/business'] = 'pengaturan/save_business';
+$route['panel/pengaturan/account'] = 'pengaturan/save_account';
+
 $route['panel/(:any)'] = 'dashboard/section/$1';
 
 // Public REST API for Landing Page
 $route['api/health'] = 'welcome/health';
 $route['api/landing'] = 'api/landing';
+$route['api/settings'] = 'api/settings';
+$route['api/messages'] = 'api/create_message';
 $route['api/services'] = 'api/services';
 $route['api/cars'] = 'api/cars';
 $route['api/cars/(:num)'] = 'api/car_detail/$1';

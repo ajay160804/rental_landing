@@ -5,38 +5,37 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= e($title ?? 'Sign In — RentCar') ?></title>
+	<link rel="icon" type="image/svg+xml" href="<?= base_url('assets/geex/images/favicon.svg') ?>?v=3">
 
 	<link href="<?= base_url('assets/fillow/icons/font-awesome/css/all.min.css') ?>" rel="stylesheet">
-	<link href="<?= base_url('assets/geex/css/geex.css') ?>" rel="stylesheet">
+	<link href="<?= base_url('assets/geex/css/geex.css') ?>?v=<?= @filemtime(FCPATH . 'assets/geex/css/geex.css') ?: time() ?>" rel="stylesheet">
 </head>
 <body>
-	<!-- Preloader (RentCar + Car Logo only) -->
+	<?php $brandName = $brand_name ?? 'RentCar'; ?>
+	<!-- Preloader (Landing Page Brand Logo) -->
 	<div id="preloader">
-		<div class="rentcar-loader-brand">
-			<span class="rentcar-loader-icon">
-				<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-					<path d="M5 11L6.5 6.5C6.8 5.6 7.6 5 8.6 5H15.4C16.4 5 17.2 5.6 17.5 6.5L19 11M5 11H19M5 11L3.8 11.6C3.3 11.9 3 12.4 3 13V16.5C3 17.1 3.4 17.5 4 17.5H5.5M19 11L20.2 11.6C20.7 11.9 21 12.4 21 13V16.5C21 17.1 20.6 17.5 20 17.5H18.5M5.5 17.5V19C5.5 19.6 5.9 20 6.5 20H7.5C8.1 20 8.5 19.6 8.5 19V17.5M5.5 17.5H18.5M18.5 17.5V19C18.5 19.6 18.1 20 17.5 20H16.5C15.9 20 15.5 19.6 15.5 19V17.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-					<circle cx="7" cy="14.2" r="1.1" fill="#FFFFFF"/>
-					<circle cx="17" cy="14.2" r="1.1" fill="#FFFFFF"/>
-				</svg>
-			</span>
-			<span class="rentcar-loader-text">RentCar</span>
+		<div class="rentcar-loader-brand" style="gap:12px;">
+			<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1a56db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+				<circle cx="7" cy="17" r="2"/>
+				<path d="M9 17h6"/>
+				<circle cx="17" cy="17" r="2"/>
+			</svg>
+			<span class="rentcar-loader-text"><?= e($brandName) ?></span>
 		</div>
 	</div>
 
 	<div class="gx-auth-page">
 		<div class="gx-auth-card">
-			<div class="gx-auth-brand">
-				<span class="gx-brand-mark">
-					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-						<path d="M5 11L6.5 6.5C6.8 5.6 7.6 5 8.6 5H15.4C16.4 5 17.2 5.6 17.5 6.5L19 11M5 11H19M5 11L3.8 11.6C3.3 11.9 3 12.4 3 13V16.5C3 17.1 3.4 17.5 4 17.5H5.5M19 11L20.2 11.6C20.7 11.9 21 12.4 21 13V16.5C21 17.1 20.6 17.5 20 17.5H18.5M5.5 17.5V19C5.5 19.6 5.9 20 6.5 20H7.5C8.1 20 8.5 19.6 8.5 19V17.5M5.5 17.5H18.5M18.5 17.5V19C18.5 19.6 18.1 20 17.5 20H16.5C15.9 20 15.5 19.6 15.5 19V17.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-						<circle cx="7" cy="14.2" r="1.1" fill="#FFFFFF"/>
-						<circle cx="17" cy="14.2" r="1.1" fill="#FFFFFF"/>
-					</svg>
-				</span>
+			<div class="gx-auth-brand" style="margin-bottom:10px;">
+				<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1a56db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+					<circle cx="7" cy="17" r="2"/>
+					<path d="M9 17h6"/>
+					<circle cx="17" cy="17" r="2"/>
+				</svg>
 				<span class="gx-brand-text">
-					<strong>RentCar</strong>
-					<span>Modern Admin Dashboard</span>
+					<strong><?= e($brandName) ?></strong>
 				</span>
 			</div>
 			<p class="gx-auth-sub">Masuk ke akun admin untuk melanjutkan</p>

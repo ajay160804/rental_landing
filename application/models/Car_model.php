@@ -72,6 +72,44 @@ class Car_model extends MY_Model
 	}
 
 	/**
+	 * Paginate cars catalog for admin table (default 8 per page).
+	 *
+	 * @param int $page
+	 * @param int $perPage
+	 * @return array{items: array<int, object>, total: int, per_page: int, current_page: int, last_page: int, from: int, to: int}
+	 */
+	public function paginateCatalog(int $page = 1, int $perPage = 8): array
+	{
+		$perPage = max(1, $perPage);
+		$total   = (int) $this->db->count_all($this->table);
+		$lastPage = max(1, (int) ceil($total / $perPage));
+		$currentPage = max(1, min($page, $lastPage));
+		$offset = ($currentPage - 1) * $perPage;
+
+		$items = $this->db
+			->from($this->table)
+			->order_by('is_featured', 'DESC')
+			->order_by('id', 'DESC')
+			->limit($perPage, $offset)
+			->get()
+			->result();
+
+		$count = count($items);
+		$from  = $count > 0 ? ($offset + 1) : 0;
+		$to    = $count > 0 ? ($offset + $count) : 0;
+
+		return [
+			'items'        => $items,
+			'total'        => $total,
+			'per_page'     => $perPage,
+			'current_page' => $currentPage,
+			'last_page'    => $lastPage,
+			'from'         => $from,
+			'to'           => $to,
+		];
+	}
+
+	/**
 	 * Get distinct categories currently in catalog.
 	 *
 	 * @return array<int, string>

@@ -21,12 +21,16 @@ class Layanan extends Auth_Controller
 
 	public function index(): void
 	{
+		$page  = max(1, (int) $this->input->get('page'));
+		$paged = $this->serviceModel->paginateModes($page, 8);
+
 		$this->renderLayout('admin/layanan', [
 			'title'            => 'Layanan & Lokasi — RentCar',
 			'page_title'       => 'Layanan & Lokasi',
 			'section_subtitle' => 'Atur skema Lepas Kunci, Dengan Supir, dan daftar Lokasi Penjemputan',
 			'active_menu'      => 'layanan',
-			'services'         => $this->serviceModel->getAllModes(),
+			'services'         => $paged['items'],
+			'pagination'       => $paged,
 			'flash_ok'         => $this->session->flashdata('crud_success'),
 			'flash_err'        => $this->session->flashdata('crud_error'),
 		]);
